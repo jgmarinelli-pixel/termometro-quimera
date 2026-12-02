@@ -481,6 +481,10 @@
   .offer-meta { font-size: 0.8rem; font-weight: 600; color: var(--blue-soft); margin: 0 0 14px; }
   .btn-offer { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: var(--white); color: var(--navy); text-decoration: none; font-weight: 700; font-size: 0.98rem; padding: 14px 18px; border-radius: 12px; }
   .btn-offer:hover { background: var(--blue-tint); }
+  /* ---- interes masterclass Guaybo ---- */
+  .mc-box { margin-top: 14px; border-style: solid; }
+  .mc-box button.share-btn { border: none; cursor: pointer; font-family: inherit; }
+  .mc-ok { margin: 0 !important; font-weight: 700; color: var(--navy) !important; }
 </style>
 </head>
 <body>
@@ -616,6 +620,12 @@
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           <span>Agendar una conversación sobre mi resultado</span>
         </a>
+
+        <div class="share-box mc-box" id="mcBox">
+          <p><strong>Masterclass online · US$60</strong><br>Cuando abra la próxima, ¿quieres que te avisemos primero?</p>
+          <button class="share-btn" id="mcBtn" type="button" onclick="interesMasterclass()">Sí, avísame cuando abra →</button>
+          <p class="mc-ok hidden" id="mcOk">Listo. Te avisaremos al contacto que dejaste cuando abra la inscripción.</p>
+        </div>
 
         <div class="share-box">
           <p>¿Conoces a otro dueño de negocio al que le serviría saber por qué le compran?</p>
@@ -834,7 +844,30 @@
     } else {
       box.classList.add("hidden");
     }
+    // Masterclass: no compite con la oferta del taller; a "Compites a ciegas" se le muestra antes de agendar
+    var mc = el("mcBox"), cal = el("calBtn");
+    el("mcBtn").classList.remove("hidden"); el("mcOk").classList.add("hidden"); mcEnviado = false;
+    mc.classList.toggle("hidden", ofertaActiva());
+    if (s.cuadrante === "Compites a ciegas") cal.parentNode.insertBefore(mc, cal);
+    else cal.parentNode.insertBefore(mc, cal.nextSibling);
     window.scrollTo(0, 0);
+  }
+
+  // Registra interes en la proxima masterclass de Guaybo (prelista)
+  var mcEnviado = false;
+  function interesMasterclass() {
+    if (mcEnviado) return; mcEnviado = true;
+    el("mcBtn").classList.add("hidden"); el("mcOk").classList.remove("hidden");
+    try {
+      var fila = {
+        instrumento: "termometro_interes_masterclass", version_instrumento: VERSION,
+        nombre: contactName, whatsapp: contactWa || null, email: contactEmail || null,
+        origen: ORIGEN, consentimiento: true, texto_consentimiento: el("consentText").textContent,
+        respuestas: { evento: "interes_masterclass_guaybo", precio_mostrado: 60, ref_envio: myId },
+        resultado: lastResult
+      };
+      guardar(fila, 0);
+    } catch (e) {}
   }
 
   // Registra el clic al one pager (no bloquea nada si falla)
