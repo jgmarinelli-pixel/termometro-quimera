@@ -645,7 +645,7 @@
     origenes: ["ccv-dic11"],                    // solo se muestra si el link trae ?o=ccv-dic11
     hasta: "2026-12-18T23:59:59-04:00",         // limite para RESERVAR Y PAGAR (hora de Venezuela)
     hasta_texto: "18 de diciembre",
-    cupos: null,                                 // null = no se muestra tope; con un numero, muestra "N cupos" y se cierra en 0
+    cupos: 0,                                    // APAGADA (2-dic-2026): la Camara difirio el taller a enero. Para reactivar: poner null, y actualizar "hasta", "hasta_texto" y la etiqueta del 11 de diciembre
     onepager: "in-company-valencia.pdf"          // PDF que vive en este mismo repositorio
   };
   var OFERTA_COPY = {
