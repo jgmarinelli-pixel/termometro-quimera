@@ -452,6 +452,9 @@
   .tf-box strong { color: var(--navy); }
   .tf-box button.share-btn { border: none; cursor: pointer; font-family: inherit; }
   .tf-ok { margin: 0 !important; font-weight: 700; color: var(--navy) !important; }
+  .tf-box.tf-main { margin: 0 0 14px; background: var(--blue-tint); border-color: var(--blue-tint-2); text-align: left; }
+  .tf-box.tf-main button.share-btn { background: var(--blue); color: #fff; width: 100%; justify-content: center; padding: 13px 14px; }
+  .tf-box p.cta-bridge-eyebrow { font-size: 0.7rem; color: var(--blue); margin: 0 0 4px; }
 
   @media (prefers-reduced-motion: reduce) {
     .mercury-fill, .gauge-tube .fill, .btn-primary, .opt, .whatsapp-btn { transition: none !important; }
@@ -614,8 +617,8 @@
         <p class="result-copy" id="resultCopy"></p>
         <div class="lights" id="lights"></div>
 
-        <div class="cta-bridge">
-          <p class="cta-bridge-eyebrow">Siguiente paso recomendado</p>
+        <div class="cta-bridge" id="ctaBridge">
+          <p class="cta-bridge-eyebrow" id="ctaBridgeEyebrow">Siguiente paso recomendado</p>
           <h3 class="cta-bridge-title" id="ctaBridgeTitle">Auditoría completa antes de salir a ronda</h3>
           <p class="cta-bridge-copy" id="ctaBridgeCopy">Descubre las alertas exactas que un inversionista usará para rechazar tu ronda o castigar tu valoración. Incluye Scorecard de 10 dimensiones, matriz de riesgo en 4 ejes, informe descargable (.docx) y sesión 1:1 de 15 min.</p>
           <a class="whatsapp-btn" id="guayboBtn" href="https://www.guaybo.com/soyjuliomarinelli/diagnostico-de-aptitud-de-inversion-y-riesgo-scorecard-informe-sesion-11" target="_blank" rel="noopener">
@@ -623,11 +626,13 @@
           </a>
         </div>
         <div class="tf-box" id="tfBox">
-          <p><strong>Taller online · Cómo crear y defender el modelo financiero de tu startup</strong><br>Cuando abra la próxima edición, ¿quieres que te avisemos primero?</p>
+          <p class="cta-bridge-eyebrow hidden" id="tfEyebrow">Siguiente paso recomendado</p>
+          <p><strong>Taller online · Cómo crear y defender el modelo financiero de tu startup</strong></p>
+          <p id="tfCopy"></p>
+          <p>Cuando abra la próxima edición, ¿quieres que te avisemos primero?</p>
           <button class="share-btn" id="tfBtn" type="button" onclick="interesTaller()">Sí, avísame cuando abra →</button>
           <p class="tf-ok hidden" id="tfOk">Listo. Te avisaremos al contacto que dejaste cuando abra la inscripción.</p>
         </div>
-        <a class="email-fallback" id="emailBtn" href="#">¿Prefieres correo? Escríbeme aquí</a>
         <p class="disclaimer">Lectura orientativa hecha con tus propios datos y referencias generales de mercado (Equidam, 2026). No es una valoración ni asesoría de inversión.</p>
         <div class="share-box">
           <p>¿Conoces a otro founder que esté pensando en levantar capital?</p>
@@ -647,7 +652,7 @@
   var JULIO_EMAIL = "jgmarinelli@gmail.com";
   var SUPABASE_URL = "https://teduklaiajecldjlzlem.supabase.co";
   var SUPABASE_KEY = "sb_publishable_LB00MH8nbYUKYqHACuT4NA_CgvNhj_o";
-  var VERSION = "test-startups-v3-2026-12";
+  var VERSION = "test-startups-v4-2026-12";
   var CALENDAR_URL = "https://calendar.app.google/afVq3bAZ3uzVrF7J8";
   var PUBLIC_URL = "https://jgmarinelli-pixel.github.io/termometro-quimera/startups/";
   var params = new URLSearchParams(location.search);
@@ -931,7 +936,6 @@
     lastResult = res;
     var quien = contactName + (startupName ? (", de " + startupName) : "");
     var body = "Hola Julio, soy " + quien + ". Hice el Test de preparación para inversión de Quimera Group y mi resultado fue \"" + res.etiqueta + "\" (" + res.rojos + " en rojo, " + res.verdes + " en verde). Me gustaría conversarlo.";
-    el("emailBtn").href = "mailto:" + JULIO_EMAIL + "?subject=" + encodeURIComponent("Test de preparación para inversión — " + quien) + "&body=" + encodeURIComponent(body);
     if (res.etiqueta === "Listo para conversar con inversionistas") {
       el("ctaBridgeTitle").textContent = "Blindar tu ronda antes de abrir el dataroom";
       el("ctaBridgeCopy").textContent = "Tus números base van bien; ahora audita las 10 dimensiones de comité y los 4 ejes de riesgo, descarga tu informe en Word (.docx) y revísalo en una sesión 1:1 de 15 min.";
@@ -945,11 +949,26 @@
     var share = "Hice este test gratis de 4 minutos que muestra cómo vería un inversionista los números de tu startup. Te puede servir: " + link;
     el("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent(share);
     el("tfBtn").classList.remove("hidden"); el("tfOk").classList.add("hidden"); tfEnviado = false;
+    // Taller: paso principal si faltan fundamentos o no hay modelo; secundario si esta casi listo; oculto si esta listo
+    var modelo = v("modelo_al_dia"), tf = el("tfBox"), cb = el("ctaBridge");
+    var tfMain = res.etiqueta === "Fundamentos primero" || modelo === "No todavía";
+    tfPos = res.etiqueta === "Listo para conversar con inversionistas" ? "oculto" : (tfMain ? "principal" : "secundaria");
+    tf.classList.toggle("hidden", tfPos === "oculto");
+    tf.classList.toggle("tf-main", tfMain);
+    el("tfEyebrow").classList.toggle("hidden", !tfMain);
+    el("ctaBridgeEyebrow").textContent = tfMain ? "Cuando tengas tus números listos" : "Siguiente paso recomendado";
+    if (tfMain) cb.parentNode.insertBefore(tf, cb); else cb.parentNode.insertBefore(tf, cb.nextSibling);
+    el("tfCopy").textContent = TF_COPY[modelo] || TF_COPY.def;
     window.scrollTo(0, 0);
   }
 
   // Registra interes en la proxima edicion del taller de modelo financiero (prelista)
-  var tfEnviado = false;
+  var tfEnviado = false, tfPos = "";
+  var TF_COPY = {
+    "No todavía": "Dijiste que todavía no tienes modelo financiero ni cap table al día. En el taller construyes tu modelo y aprendes a defenderlo frente a un inversionista.",
+    "A medias": "Dijiste que tu modelo financiero y tu cap table están a medias. En el taller lo completas y aprendes a defenderlo frente a un inversionista.",
+    def: "En el taller revisas tu modelo financiero con método y aprendes a defender tus números frente a un inversionista."
+  };
   function interesTaller() {
     if (tfEnviado) return; tfEnviado = true;
     el("tfBtn").classList.add("hidden"); el("tfOk").classList.remove("hidden");
@@ -959,7 +978,7 @@
         nombre: contactName, whatsapp: lastContact.wa || null, email: lastContact.email || null,
         empresa: startupName || null, origen: ORIGEN, consentimiento: true,
         texto_consentimiento: el("consentText").textContent,
-        respuestas: { evento: "interes_taller_modelo_financiero", ref_envio: myId },
+        respuestas: { evento: "interes_taller_modelo_financiero", ref_envio: myId, posicion: tfPos, modelo_al_dia: v("modelo_al_dia") },
         resultado: lastResult
       }, 0);
     } catch (e) {}
