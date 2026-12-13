@@ -446,6 +446,12 @@
   @media (max-width: 380px) { .field-row { grid-template-columns: 1fr; } }
 
   .hidden { display: none !important; }
+  /* ---- prelista taller modelo financiero ---- */
+  .tf-box { margin-top: 16px; padding: 16px; border: 1.5px solid var(--line); border-radius: 14px; text-align: center; }
+  .tf-box p { margin: 0 0 10px; font-size: 0.88rem; line-height: 1.45; color: var(--ink-soft); }
+  .tf-box strong { color: var(--navy); }
+  .tf-box button.share-btn { border: none; cursor: pointer; font-family: inherit; }
+  .tf-ok { margin: 0 !important; font-weight: 700; color: var(--navy) !important; }
 
   @media (prefers-reduced-motion: reduce) {
     .mercury-fill, .gauge-tube .fill, .btn-primary, .opt, .whatsapp-btn { transition: none !important; }
@@ -616,6 +622,11 @@
             <span id="guayboBtnText">Hacer Diagnóstico Completo + Sesión 1:1 →</span>
           </a>
         </div>
+        <div class="tf-box" id="tfBox">
+          <p><strong>Taller online · Cómo crear y defender el modelo financiero de tu startup</strong><br>Cuando abra la próxima edición, ¿quieres que te avisemos primero?</p>
+          <button class="share-btn" id="tfBtn" type="button" onclick="interesTaller()">Sí, avísame cuando abra →</button>
+          <p class="tf-ok hidden" id="tfOk">Listo. Te avisaremos al contacto que dejaste cuando abra la inscripción.</p>
+        </div>
         <a class="email-fallback" id="emailBtn" href="#">¿Prefieres correo? Escríbeme aquí</a>
         <p class="disclaimer">Lectura orientativa hecha con tus propios datos y referencias generales de mercado (Equidam, 2026). No es una valoración ni asesoría de inversión.</p>
         <div class="share-box">
@@ -636,7 +647,7 @@
   var JULIO_EMAIL = "jgmarinelli@gmail.com";
   var SUPABASE_URL = "https://teduklaiajecldjlzlem.supabase.co";
   var SUPABASE_KEY = "sb_publishable_LB00MH8nbYUKYqHACuT4NA_CgvNhj_o";
-  var VERSION = "test-startups-v2-2026-11";
+  var VERSION = "test-startups-v3-2026-12";
   var CALENDAR_URL = "https://calendar.app.google/afVq3bAZ3uzVrF7J8";
   var PUBLIC_URL = "https://jgmarinelli-pixel.github.io/termometro-quimera/startups/";
   var params = new URLSearchParams(location.search);
@@ -688,7 +699,7 @@
 
   var answers = {};
   var current = 0;
-  var lastResult = null, contactName = "", startupName = "";
+  var lastResult = null, contactName = "", startupName = "", lastContact = {};
   var el = function (id) { return document.getElementById(id); };
 
   function show(id) {
@@ -881,7 +892,7 @@
       respuestas: resp, resultado: res
     };
     try { if (window.crypto && crypto.randomUUID) { myId = crypto.randomUUID(); fila.id = myId; } } catch (e) {}
-    contactName = nombre; startupName = val("fEmpresa");
+    contactName = nombre; startupName = val("fEmpresa"); lastContact = { wa: wa, email: email };
     guardar(fila, 0).then(function () { showResult(res); });
   }
 
@@ -933,7 +944,25 @@
     var link = PUBLIC_URL + (myId ? "?ref=" + myId.replace(/-/g, "").slice(0, 8) : "?o=recomendado");
     var share = "Hice este test gratis de 4 minutos que muestra cómo vería un inversionista los números de tu startup. Te puede servir: " + link;
     el("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent(share);
+    el("tfBtn").classList.remove("hidden"); el("tfOk").classList.add("hidden"); tfEnviado = false;
     window.scrollTo(0, 0);
+  }
+
+  // Registra interes en la proxima edicion del taller de modelo financiero (prelista)
+  var tfEnviado = false;
+  function interesTaller() {
+    if (tfEnviado) return; tfEnviado = true;
+    el("tfBtn").classList.add("hidden"); el("tfOk").classList.remove("hidden");
+    try {
+      guardar({
+        instrumento: "test_startups_interes_taller", version_instrumento: VERSION,
+        nombre: contactName, whatsapp: lastContact.wa || null, email: lastContact.email || null,
+        empresa: startupName || null, origen: ORIGEN, consentimiento: true,
+        texto_consentimiento: el("consentText").textContent,
+        respuestas: { evento: "interes_taller_modelo_financiero", ref_envio: myId },
+        resultado: lastResult
+      }, 0);
+    } catch (e) {}
   }
 </script>
 </body>
