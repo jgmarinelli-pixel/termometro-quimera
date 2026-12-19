@@ -622,7 +622,7 @@
         </a>
 
         <div class="share-box mc-box" id="mcBox">
-          <p><strong>Masterclass online · US$60</strong><br>Cuando abra la próxima, ¿quieres que te avisemos primero?</p>
+          <p><strong>Masterclass online</strong><br>Cuando abra la próxima, ¿quieres que te avisemos primero?</p>
           <button class="share-btn" id="mcBtn" type="button" onclick="interesMasterclass()">Sí, avísame cuando abra →</button>
           <p class="mc-ok hidden" id="mcOk">Listo. Te avisaremos al contacto que dejaste cuando abra la inscripción.</p>
         </div>
@@ -863,7 +863,7 @@
         instrumento: "termometro_interes_masterclass", version_instrumento: VERSION,
         nombre: contactName, whatsapp: contactWa || null, email: contactEmail || null,
         origen: ORIGEN, consentimiento: true, texto_consentimiento: el("consentText").textContent,
-        respuestas: { evento: "interes_masterclass_guaybo", precio_mostrado: 60, ref_envio: myId },
+        respuestas: { evento: "interes_masterclass_guaybo", precio_mostrado: null, ref_envio: myId },
         resultado: lastResult
       };
       guardar(fila, 0);
